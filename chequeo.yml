@@ -1,0 +1,37 @@
+---
+- name: Chequeo del servidor
+  hosts: servidores
+  become: false
+
+  tasks:
+    - name: Verificar uptime
+      command: uptime
+      register: resultado_uptime
+
+    - name: Mostrar uptime
+      debug:
+        msg: "{{ resultado_uptime.stdout }}"
+
+    - name: Verificar espacio en disco
+      command: df -h /
+      register: resultado_disco
+
+    - name: Mostrar disco
+      debug:
+        msg: "{{ resultado_disco.stdout }}"
+
+    - name: Verificar memoria
+      command: free -h
+      register: resultado_memoria
+
+    - name: Mostrar memoria
+      debug:
+        msg: "{{ resultado_memoria.stdout }}"
+
+    - name: Verificar contenedores Docker activos
+      command: docker ps --format "table {% raw %}{{.Names}}\t{{.Status}}{% endraw %}"
+      register: resultado_docker
+
+    - name: Mostrar contenedores
+      debug:
+        msg: "{{ resultado_docker.stdout }}"

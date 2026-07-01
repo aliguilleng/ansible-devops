@@ -1,0 +1,50 @@
+---
+- name: Configurar servidor DevOps
+  hosts: servidores
+  become: true
+
+  tasks:
+    - name: Actualizar lista de paquetes
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Instalar paquetes esenciales
+      apt:
+        name:
+          - htop
+          - curl
+          - git
+          - unzip
+          - fail2ban
+        state: present
+
+    - name: Asegurar que fail2ban está corriendo
+      service:
+        name: fail2ban
+        state: started
+        enabled: yes
+
+    - name: Crear directorio de scripts
+      file:
+        path: /opt/scripts
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        mode: '0755'
+
+    - name: Copiar script de chequeo al servidor
+      copy:
+        src: ~/bash-devops/chequeo.sh
+        dest: /opt/scripts/chequeo.sh
+        owner: ubuntu
+        group: ubuntu
+        mode: '0755'
+
+    - name: Configurar cron de chequeo cada hora
+      cron:
+        name: "chequeo del sistema"
+        minute: "0"
+        hour: "*"
+        job: "/opt/scripts/chequeo.sh >> /var/log/chequeo.log 2>&1"
+        user: ubuntu
